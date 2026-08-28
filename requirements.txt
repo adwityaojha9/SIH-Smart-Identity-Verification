@@ -2,7 +2,11 @@ fastapi
 uvicorn[standard]
 python-multipart
 opencv-python
+<<<<<<< HEAD
 pytesseract
 PyMuPDF
 mysql-connector-python
 python-dotenv
+=======
+pytesseract
+>>>>>>> df9ad7b (Add OCR text extraction module)
