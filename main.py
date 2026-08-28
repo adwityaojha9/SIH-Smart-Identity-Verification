@@ -1,3 +1,4 @@
+from ocr.ocr import extract_text
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File
 app = FastAPI(title="SIH Smart Identity Verification API")
@@ -24,6 +25,10 @@ async def verify(
 
     with open(face_image_path, "wb") as file:
         file.write(face_image_contents)
+    ocr_text = None
+
+    if document.filename.lower().endswith((".jpg", ".jpeg", ".png", ".pdf")):
+       ocr_text = extract_text(str(document_path))
 
     return {
         "status": "received",
@@ -31,7 +36,7 @@ async def verify(
         "face_image_filename": face_image.filename,
         "document_saved": str(document_path),
         "face_image_saved": str(face_image_path),
-        "ocr": "pending",
+        "ocr": ocr_text,
         "face_verification": "pending",
         "tampering_detection": "pending"
     }
