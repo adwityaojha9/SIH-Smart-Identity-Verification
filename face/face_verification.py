@@ -118,5 +118,5 @@ def compare_faces(image1_path, image2_path):
     is_match = cosine_score >= threshold
     return {
         "match": bool(is_match),
-        "confidence": float(cosine_score)
+        "similarity": float(cosine_score)
     }

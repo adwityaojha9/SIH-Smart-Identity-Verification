@@ -77,7 +77,7 @@ async def verify(
             face_image.filename,
             ocr_text,
             face_verification["match"] if face_verification else None,
-            face_verification["confidence"] if face_verification else None,
+            face_verification["similarity"] if face_verification else None,
             tampering_detection
         )
     )
