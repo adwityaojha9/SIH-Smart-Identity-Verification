@@ -45,7 +45,7 @@ async def verify(
 
     # Face verification currently works with image files
     if document.filename.lower().endswith(
-        (".jpg", ".jpeg", ".png")
+        (".jpg", ".jpeg", ".png", ".pdf")
     ):
         face_verification = compare_faces(
             str(document_path),
