@@ -98,4 +98,4 @@ async def verify(
         "ocr": ocr_text,
         "face_verification": face_verification,
         "tampering_detection": tampering_detection
-    }
+   }
