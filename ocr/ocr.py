@@ -120,7 +120,6 @@ def extract_text(file_path):
         )
     return ocr_image(image)
 def extract_fields(text):
-    # Extract common identity fields.
     fields = {
         "name": None,
         "date_of_birth": None,
@@ -134,113 +133,146 @@ def extract_fields(text):
         for line in text.splitlines()
         if line.strip()
     ]
+    # --------------------------------------------------
+    # DATE OF BIRTH
+    # --------------------------------------------------
+    date_pattern = r"\b\d{2}[/-]\d{2}[/-]\d{4}\b"
     for line in lines:
-        lower_line = line.lower()
-        # =========================
-        # NAME
-        # =========================
-        if lower_line.startswith("name"):
-            value = re.sub(
-                r"^name\s*[:\-]?\s*",
-                "",
-                line,
-                flags=re.IGNORECASE
-            ).strip()
-            if len(value.split()) >= 2:
-                fields["name"] = value
-        # =========================
-        # DATE OF BIRTH
-        # =========================
-        elif (
-            lower_line.startswith("date of birth")
-            or lower_line.startswith("dob")
-        ):
-            value = re.sub(
-                r"^(date of birth|dob)\s*[:\-]?\s*",
-                "",
-                line,
-                flags=re.IGNORECASE
-            ).strip()
-            date_formats = [
-                "%d/%m/%Y",
-                "%d-%m-%Y",
-                "%d/%m/%y",
-                "%d-%m-%y"
-            ]
-            for date_format in date_formats:
-                try:
-                    datetime.strptime(
-                        value,
-                        date_format
-                    )
-                    fields["date_of_birth"] = value
+        match = re.search(date_pattern, line)
+        if match:
+            date_value = match.group()
+            try:
+                for fmt in ("%d/%m/%Y", "%d-%m-%Y"):
+                    try:
+                        datetime.strptime(date_value, fmt)
+                        fields["date_of_birth"] = date_value
+                        break
+                    except ValueError:
+                        continue
+                if fields["date_of_birth"]:
                     break
-                except ValueError:
-                    continue
-        # =========================
-        # GENDER
-        # =========================
-        elif lower_line.startswith("gender"):
-            value = re.sub(
-                r"^gender\s*[:\-]?\s*",
-                "",
-                line,
-                flags=re.IGNORECASE
-            ).strip()
-            if value.lower() in [
-                "male",
-                "female"
-            ]:
-                fields["gender"] = value
-        # =========================
-        # NATIONALITY
-        # =========================
-        elif lower_line.startswith("nationality"):
-            value = re.sub(
-                r"^nationality\s*[:\-]?\s*",
-                "",
-                line,
-                flags=re.IGNORECASE
-            ).strip()
-            if value.replace(" ", "").isalpha():
-                fields["nationality"] = value
-        # =========================
-        # ADDRESS
-        # =========================
-        elif lower_line.startswith("address"):
-            value = re.sub(
-                r"^address\s*[:\-]?\s*",
-                "",
-                line,
-                flags=re.IGNORECASE
-            ).strip()
-            if value:
-                fields["address"] = value
-        # =========================
-        # PHONE
-        # =========================
-        elif (
-            lower_line.startswith("phone")
-            or lower_line.startswith("mobile")
-        ):
-            value = re.sub(
-                r"^(phone number|phone|mobile)\s*[:\-]?\s*",
-                "",
-                line,
-                flags=re.IGNORECASE
-            ).strip()
-            digits = re.sub(
-                r"\D",
-                "",
-                value
-            )
+            except ValueError:
+                pass
+    # --------------------------------------------------
+    # GENDER
+    # --------------------------------------------------
+    for line in lines:
+        upper_line = line.upper()
+        if re.search(r"\b(MALE|FEMALE)\b", upper_line):
+            if "FEMALE" in upper_line:
+                fields["gender"] = "FEMALE"
+            else:
+                fields["gender"] = "MALE"
+            break
+        # Passport-style single-letter gender
+        if re.search(r"\b[MF]\b", upper_line):
+            match = re.search(r"\b([MF])\b", upper_line)
+            if match:
+                fields["gender"] = match.group(1)
+                break
+    # --------------------------------------------------
+    # LABELLED NAME
+    # --------------------------------------------------
+    for line in lines:
+        match = re.search(
+            r"^\s*name\s*[:\-]?\s*(.+)$",
+            line,
+            flags=re.IGNORECASE
+        )
+        if match:
+            value = match.group(1).strip()
+
+            if len(value.split()) >= 1:
+                fields["name"] = value
+                break
+    # --------------------------------------------------
+    # LABELLED NATIONALITY
+    # --------------------------------------------------
+    for line in lines:
+        match = re.search(
+            r"^\s*nationality\s*[:\-]?\s*(.+)$",
+            line,
+            flags=re.IGNORECASE
+        )
+        if match:
+            fields["nationality"] = match.group(1).strip()
+            break
+    # --------------------------------------------------
+    # LABELLED ADDRESS
+    # --------------------------------------------------
+    for line in lines:
+        match = re.search(
+            r"^\s*address\s*[:\-]?\s*(.+)$",
+            line,
+            flags=re.IGNORECASE
+        )
+        if match:
+            fields["address"] = match.group(1).strip()
+            break
+    # --------------------------------------------------
+    # PHONE NUMBER
+    # --------------------------------------------------
+    for line in lines:
+        match = re.search(
+            r"(?:phone|phone number|mobile)\s*[:\-]?\s*([\d\s+\-]+)",
+            line,
+            flags=re.IGNORECASE
+        )
+        if match:
+            digits = re.sub(r"\D", "", match.group(1))
             if len(digits) == 10:
                 fields["phone_number"] = digits
+                break
+    # --------------------------------------------------
+    # PASSPORT-STYLE FALLBACK
+    # --------------------------------------------------
+    if fields["name"] is None:
+        # Look for lines immediately before the DOB.
+        dob_index = None
+        for i, line in enumerate(lines):
+            if fields["date_of_birth"] and fields["date_of_birth"] in line:
+                dob_index = i
+                break
+        if dob_index is not None:
+            possible_names = []
+            for i in range(max(0, dob_index - 3), dob_index):
+                candidate = lines[i].strip()
+                # Ignore numbers, locations and obvious OCR junk
+                if (
+                    candidate.isalpha()
+                    and 2 <= len(candidate) <= 30
+                    and candidate.upper() not in {
+                        "MALE",
+                        "FEMALE"
+                    }
+                ):
+                    possible_names.append(candidate)
+            if possible_names:
+                # Passport OCR commonly separates surname/given name.
+                fields["name"] = " ".join(possible_names)
+    # --------------------------------------------------
+    # PASSPORT-STYLE ADDRESS FALLBACK
+    # --------------------------------------------------
+    if fields["address"] is None:
+        address_parts = []
+        for line in lines:
+            upper_line = line.upper()
+            # Location-like OCR lines
+            if (
+                "," in line
+                and len(line) > 5
+                and not re.search(date_pattern, line)
+                and not re.search(r"\b(MALE|FEMALE|[MF])\b", upper_line)
+            ):
+                address_parts.append(line)
+        if address_parts:
+            fields["address"] = ", ".join(address_parts)
     return fields
 def process_document(file_path):
-    # Complete OCR pipeline.Returns: raw OCR text structured identity fields  
+
     text = extract_text(file_path)
     fields = extract_fields(text)
+
     return {
         "text": text,
         "fields": fields

@@ -1,101 +1,93 @@
-from database import get_connection
-from ocr.ocr import extract_text
-from face.face_verification import compare_faces
 from pathlib import Path
-from fastapi import FastAPI, UploadFile, File
-app = FastAPI(title="SIH Smart Identity Verification API")
-
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from ocr.ocr import process_document
+from face.face_verification import compare_faces
+app = FastAPI(
+    title="Smart Border Identity Verification API"
+)
+# --------------------------------------------------
+# CORS
+# --------------------------------------------------
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+# --------------------------------------------------
+# UPLOAD DIRECTORY
+# --------------------------------------------------
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
+# --------------------------------------------------
+# HOME
+# --------------------------------------------------
 @app.get("/")
 def home():
     return {
-        "message": "SIH Smart Identity Verification Backend is running"
+        "status": "success",
+        "message": "Smart Border Identity Verification API is running"
     }
+# --------------------------------------------------
+# VERIFY
+# --------------------------------------------------
 @app.post("/verify")
 async def verify(
     document: UploadFile = File(...),
     face_image: UploadFile = File(...)
 ):
-    document_path = UPLOAD_DIR / document.filename
-    face_image_path = UPLOAD_DIR / face_image.filename
-
-    # Read uploaded files
-    document_contents = await document.read()
-    face_image_contents = await face_image.read()
-
-    # Save uploaded files
-    with open(document_path, "wb") as file:
-        file.write(document_contents)
-
-    with open(face_image_path, "wb") as file:
-        file.write(face_image_contents)
-    # ---------------- OCR ----------------
-
-    ocr_text = None
-
-    if document.filename.lower().endswith(
-        (".jpg", ".jpeg", ".png", ".pdf")
-    ):
-        ocr_text = extract_text(str(document_path))
-
-    # ---------------- FACE VERIFICATION ----------------
-
-    face_verification = None
-
-    # Face verification currently works with image files
-    if document.filename.lower().endswith(
-        (".jpg", ".jpeg", ".png", ".pdf")
-    ):
-        face_verification = compare_faces(
-            str(document_path),
-            str(face_image_path)
+    try:
+        # --------------------------------------------------
+        # SAVE DOCUMENT
+        # --------------------------------------------------
+        document_path = UPLOAD_DIR / Path(document.filename).name
+        document_contents = await document.read()
+        with open(document_path, "wb") as file:
+            file.write(document_contents)
+        # --------------------------------------------------
+        # SAVE FACE IMAGE
+        # --------------------------------------------------
+        face_image_path = UPLOAD_DIR / Path(face_image.filename).name
+        face_image_contents = await face_image.read()
+        with open(face_image_path, "wb") as file:
+            file.write(face_image_contents)
+        # --------------------------------------------------
+        # OCR
+        # --------------------------------------------------
+        ocr_result = process_document(document_path)
+        # --------------------------------------------------
+        # FACE VERIFICATION
+        # --------------------------------------------------
+        face_result = compare_faces(
+            document_path,
+            face_image_path
         )
-
-    # ---------------- TAMPERING ----------------
-
-    tampering_detection = "pending"
-    # ---------------- DATABASE ----------------
-
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    cursor.execute(
-        """
-        INSERT INTO verification_records (
-            document_filename,
-            face_image_filename,
-            ocr_text,
-            face_match,
-            face_confidence,
-            tampering_status
+        # --------------------------------------------------
+        # FINAL RESPONSE
+        # --------------------------------------------------
+        return {
+            "status": "success",
+            "document": {
+                "filename": document.filename,
+                "saved_path": str(document_path)
+            },
+            "face_image": {
+                "filename": face_image.filename,
+                "saved_path": str(face_image_path)
+            },
+            "ocr": ocr_result,
+            "face_verification": {
+                "match": bool(face_result["match"]),
+                "similarity": float(face_result["similarity"])
+            },
+            "tampering_detection": {
+                "status": "pending"
+            }
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
         )
-        VALUES (%s, %s, %s, %s, %s, %s)
-        """,
-        (
-            document.filename,
-            face_image.filename,
-            ocr_text,
-            face_verification["match"] if face_verification else None,
-            face_verification["similarity"] if face_verification else None,
-            tampering_detection
-        )
-    )
-
-    connection.commit()
-
-    cursor.close()
-    connection.close()
-
-    # ---------------- RESPONSE ----------------
-
-    return {
-        "status": "received",
-        "document_filename": document.filename,
-        "face_image_filename": face_image.filename,
-        "document_saved": str(document_path),
-        "face_image_saved": str(face_image_path),
-        "ocr": ocr_text,
-        "face_verification": face_verification,
-        "tampering_detection": tampering_detection
-   }
