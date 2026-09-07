@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Border Identity Verification</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">SIH</div>
+            <div>
+                <h1>Smart Border Identity Verification</h1>
+                <p>Automated identity screening & verification</p>
+            </div>
+        </div>
+        <div class="status">
+            <span id="apiDot"></span>
+            <span id="apiStatus">API Ready</span>
+        </div>
+    </header>
+    <main>
+        <!-- HERO -->
+        <section class="hero">
+            <div>
+                <p class="eyebrow">SMART BORDER SECURITY</p>
+                <h2>
+                    Fast, explainable identity
+                    <span>verification.</span>
+                </h2>
+                <p class="hero-text">
+                    Upload an identity document and a face photograph.
+                    The verification engine extracts identity information
+                    and compares the faces automatically.
+                </p>
+            </div>
+        </section>
+        <!-- UPLOAD SECTION -->
+        <section class="verification-card">
+            <div class="section-heading">
+                <h3>Start Verification</h3>
+                <p>Provide the required documents below.</p>
+            </div>
+            <div class="upload-grid">
+                <!-- DOCUMENT -->
+                <div class="upload-box">
+                    <div class="upload-icon">📄</div>
+                    <h4>Identity Document</h4>
+                    <p>
+                        Passport, ID card or supported document
+                    </p>
+                    <label class="file-button">
+                        Choose Document
+                        <input
+                            type="file"
+                            id="documentInput"
+                            accept=".jpg,.jpeg,.png,.pdf"
+                        >
+                    </label>
+                    <div id="documentName" class="file-name">
+                        No document selected
+                    </div>
+                </div>
+                <!-- FACE -->
+                <div class="upload-box">
+                    <div class="upload-icon">👤</div>
+                    <h4>Face Photograph</h4>
+                    <p>
+                        Clear photograph for biometric comparison
+                    </p>
+                    <label class="file-button">
+                        Choose Photo
+                        <input
+                            type="file"
+                            id="faceInput"
+                            accept=".jpg,.jpeg,.png"
+                        >
+                    </label>
+                    <div id="faceName" class="file-name">
+                        No photograph selected
+                    </div>
+                </div>
+            </div>
+            <button id="verifyButton" class="verify-button">
+                Verify Identity
+            </button>
+            <div id="loading" class="loading hidden">
+                Processing document and face...
+            </div>
+            <div id="errorMessage" class="error hidden"></div>
+        </section>
+        <!-- RESULTS -->
+        <section id="results" class="results hidden">
+            <div class="section-heading">
+                <h3>Verification Results</h3>
+                <p>Analysis returned by the verification engine.</p>
+            </div>
+            <!-- VERIFICATION SUMMARY -->
+            <div class="summary-grid">
+                <div class="result-card">
+                    <span class="result-label">Identity Match</span>
+                    <strong id="matchResult">—</strong>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">Face Similarity</span>
+                    <strong id="similarityResult">—</strong>
+                </div>
+                <div class="result-card">
+                    <span class="result-label">Tampering</span>
+                    <strong id="tamperingResult">Pending</strong>
+                </div>
+            </div>
+            <!-- OCR -->
+            <div class="details-card">
+                <h4>Extracted Identity Information</h4>
+                <div class="fields-grid">
+                    <div>
+                        <span>Name</span>
+                        <strong id="nameField">Not detected</strong>
+                    </div>
+                    <div>
+                        <span>Date of Birth</span>
+                        <strong id="dobField">Not detected</strong>
+                    </div>
+                    <div>
+                        <span>Gender</span>
+                        <strong id="genderField">Not detected</strong>
+                    </div>
+                    <div>
+                        <span>Nationality</span>
+                        <strong id="nationalityField">Not detected</strong>
+                    </div>
+                    <div>
+                        <span>Address</span>
+                        <strong id="addressField">Not detected</strong>
+                    </div>
+                    <div>
+                        <span>Phone Number</span>
+                        <strong id="phoneField">Not detected</strong>
+                    </div>
+                </div>
+            </div>
+            <!-- RAW OCR -->
+            <div class="details-card">
+                <h4>OCR Output</h4>
+                <pre id="rawOcr">No OCR output.</pre>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>Smart Border Identity Verification • Smart India Hackathon</p>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>

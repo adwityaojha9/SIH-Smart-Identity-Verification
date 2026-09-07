@@ -1,0 +1,314 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fb;
+    color: #10213f;
+    min-height: 100vh;
+}
+/* -----------------------------------------
+   HEADER
+----------------------------------------- */
+.topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #dbe3ee;
+    padding: 20px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #10213f;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 13px;
+}
+.brand h1 {
+    font-size: 21px;
+    margin-bottom: 4px;
+}
+.brand p {
+    color: #64748b;
+    font-size: 13px;
+}
+.status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #475569;
+}
+#apiDot {
+    width: 9px;
+    height: 9px;
+    background: #22c55e;
+    border-radius: 50%;
+}
+/* -----------------------------------------
+   MAIN
+----------------------------------------- */
+main {
+    width: min(1150px, 92%);
+    margin: auto;
+}
+/* -----------------------------------------
+   HERO
+----------------------------------------- */
+.hero {
+    padding: 70px 0 45px;
+}
+.eyebrow {
+    color: #1473c9;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+.hero h2 {
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.05;
+    max-width: 800px;
+    margin-bottom: 22px;
+}
+.hero h2 span {
+    color: #1473c9;
+}
+.hero-text {
+    max-width: 700px;
+    color: #64748b;
+    font-size: 17px;
+    line-height: 1.7;
+}
+/* -----------------------------------------
+   CARDS
+----------------------------------------- */
+.verification-card,
+.details-card {
+    background: white;
+    border: 1px solid #dbe3ee;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(16, 33, 63, 0.06);
+}
+.section-heading {
+    margin-bottom: 25px;
+}
+.section-heading h3 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+.section-heading p {
+    color: #64748b;
+}
+/* -----------------------------------------
+   UPLOAD
+----------------------------------------- */
+.upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.upload-box {
+    border: 2px dashed #cbd5e1;
+    border-radius: 15px;
+    padding: 35px 25px;
+    text-align: center;
+    transition: 0.2s;
+}
+.upload-box:hover {
+    border-color: #1473c9;
+    background: #f8fbff;
+}
+.upload-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+.upload-box h4 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+.upload-box p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+input[type="file"] {
+    display: none;
+}
+.file-button {
+    display: inline-block;
+    background: #1473c9;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+.file-button:hover {
+    opacity: 0.9;
+}
+.file-name {
+    margin-top: 14px;
+    color: #64748b;
+    font-size: 13px;
+    word-break: break-word;
+}
+/* -----------------------------------------
+   VERIFY BUTTON
+----------------------------------------- */
+.verify-button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #10213f;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.verify-button:hover {
+    background: #1b335f;
+}
+.verify-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+/* -----------------------------------------
+   STATUS
+----------------------------------------- */
+.loading {
+    text-align: center;
+    margin-top: 18px;
+    color: #1473c9;
+    font-weight: bold;
+}
+.error {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+}
+.hidden {
+    display: none;
+}
+/* -----------------------------------------
+   RESULTS
+----------------------------------------- */
+.results {
+    margin-top: 45px;
+    margin-bottom: 60px;
+}
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+.result-card {
+    background: #10213f;
+    color: white;
+    border-radius: 15px;
+    padding: 25px;
+}
+.result-label {
+    display: block;
+    color: #b8c7dc;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+.result-card strong {
+    font-size: 25px;
+}
+/* -----------------------------------------
+   DETAILS
+----------------------------------------- */
+.details-card {
+    margin-top: 20px;
+}
+.details-card h4 {
+    font-size: 19px;
+    margin-bottom: 22px;
+}
+.fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+.fields-grid div {
+    padding: 16px;
+    background: #f6f8fb;
+    border-radius: 10px;
+}
+.fields-grid span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+.fields-grid strong {
+    font-size: 15px;
+    word-break: break-word;
+}
+pre {
+    background: #0f172a;
+    color: #dbeafe;
+    padding: 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+/* -----------------------------------------
+   FOOTER
+----------------------------------------- */
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 13px;
+}
+/* -----------------------------------------
+   MOBILE
+----------------------------------------- */
+@media (max-width: 750px) {
+
+    .topbar {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+
+    .upload-grid,
+    .summary-grid,
+    .fields-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding-top: 45px;
+    }
+
+    .verification-card,
+    .details-card {
+        padding: 20px;
+    }
+}
